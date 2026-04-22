@@ -1,0 +1,115 @@
+import java.util.Objects;
+
+enum LengthUnit {
+    FEET(1.0),
+    INCHES(1.0 / 12.0),
+    YARDS(3.0),
+    CENTIMETERS(1.0 / 30.48);
+
+    private final double toFeetFactor;
+
+    LengthUnit(double toFeetFactor) {
+        this.toFeetFactor = toFeetFactor;
+    }
+
+    public double convertToBaseUnit(double value) {
+        return value * toFeetFactor;
+    }
+
+    public double convertFromBaseUnit(double baseValue) {
+        return baseValue / toFeetFactor;
+    }
+}
+
+final class QuantityLength {
+    private final double value;
+    private final LengthUnit unit;
+
+    public QuantityLength(double value, LengthUnit unit) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Invalid numeric value");
+        }
+        if (unit == null) {
+            throw new IllegalArgumentException("Unit cannot be null");
+        }
+        this.value = value;
+        this.unit = unit;
+    }
+
+    private double toBase() {
+        return unit.convertToBaseUnit(value);
+    }
+
+    public QuantityLength convertTo(LengthUnit targetUnit) {
+        if (targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
+        }
+        double base = this.toBase();
+        double converted = targetUnit.convertFromBaseUnit(base);
+        return new QuantityLength(converted, targetUnit);
+    }
+
+    public static double convert(double value, LengthUnit source, LengthUnit target) {
+        if (source == null || target == null || !Double.isFinite(value)) {
+            throw new IllegalArgumentException("Invalid conversion input");
+        }
+        double base = source.convertToBaseUnit(value);
+        return target.convertFromBaseUnit(base);
+    }
+
+    public QuantityLength add(QuantityLength other, LengthUnit targetUnit) {
+        if (other == null || targetUnit == null) {
+            throw new IllegalArgumentException("Invalid input");
+        }
+
+        double sumBase = this.toBase() + other.toBase();
+        double result = targetUnit.convertFromBaseUnit(sumBase);
+
+        return new QuantityLength(result, targetUnit);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof QuantityLength)) return false;
+
+        QuantityLength other = (QuantityLength) obj;
+
+        double eps = 1e-6;
+        return Math.abs(this.toBase() - other.toBase()) < eps;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(Math.round(toBase() * 1e6));
+    }
+
+    @Override
+    public String toString() {
+        return "Quantity(" + value + ", " + unit + ")";
+    }
+}
+
+public class QuantityMeasurementApp {
+
+    public static QuantityLength add(double v1, LengthUnit u1, double v2, LengthUnit u2, LengthUnit target) {
+        QuantityLength q1 = new QuantityLength(v1, u1);
+        QuantityLength q2 = new QuantityLength(v2, u2);
+        return q1.add(q2, target);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(QuantityLength.convert(1.0, LengthUnit.FEET, LengthUnit.INCHES));
+
+        System.out.println(add(1.0, LengthUnit.FEET, 12.0, LengthUnit.INCHES, LengthUnit.FEET));
+
+        System.out.println(new QuantityLength(36.0, LengthUnit.INCHES)
+                .equals(new QuantityLength(1.0, LengthUnit.YARDS)));
+
+        System.out.println(add(1.0, LengthUnit.YARDS, 3.0, LengthUnit.FEET, LengthUnit.YARDS));
+
+        System.out.println(QuantityLength.convert(2.54, LengthUnit.CENTIMETERS, LengthUnit.INCHES));
+
+        System.out.println(add(5.0, LengthUnit.FEET, 0.0, LengthUnit.INCHES, LengthUnit.FEET));
+    }
+}

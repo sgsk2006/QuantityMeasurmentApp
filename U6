@@ -1,0 +1,95 @@
+enum LengthUnit {
+    FEET(1.0),
+    INCHES(1.0 / 12.0),
+    YARDS(3.0),
+    CENTIMETERS(0.393701 / 12.0);
+
+    private final double toFeet;
+
+    LengthUnit(double toFeet) {
+        this.toFeet = toFeet;
+    }
+
+    public double getToFeet() {
+        return toFeet;
+    }
+}
+
+class QuantityLength {
+    private final double value;
+    private final LengthUnit unit;
+
+    public QuantityLength(double value, LengthUnit unit) {
+        if (unit == null) throw new IllegalArgumentException("Unit cannot be null");
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("Invalid value");
+        this.value = value;
+        this.unit = unit;
+    }
+
+    private double toFeet() {
+        return value * unit.getToFeet();
+    }
+
+    public static QuantityLength add(QuantityLength q1, QuantityLength q2, LengthUnit resultUnit) {
+        if (q1 == null || q2 == null || resultUnit == null)
+            throw new IllegalArgumentException("Null input not allowed");
+
+        double sumInFeet = q1.toFeet() + q2.toFeet();
+        double resultValue = sumInFeet / resultUnit.getToFeet();
+
+        return new QuantityLength(resultValue, resultUnit);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof QuantityLength)) return false;
+
+        QuantityLength other = (QuantityLength) obj;
+        return Math.abs(this.toFeet() - other.toFeet()) < 1e-6;
+    }
+
+    @Override
+    public int hashCode() {
+        return Double.hashCode(toFeet());
+    }
+
+    @Override
+    public String toString() {
+        return "Quantity(" + value + ", " + unit + ")";
+    }
+}
+
+public class QuantityMeasurementApp {
+
+    public static QuantityLength add(QuantityLength q1, QuantityLength q2, LengthUnit unit) {
+        return QuantityLength.add(q1, q2, unit);
+    }
+
+    public static void main(String[] args) {
+
+        System.out.println(add(
+                new QuantityLength(1.0, LengthUnit.FEET),
+                new QuantityLength(2.0, LengthUnit.FEET),
+                LengthUnit.FEET
+        ));
+
+        System.out.println(add(
+                new QuantityLength(1.0, LengthUnit.FEET),
+                new QuantityLength(12.0, LengthUnit.INCHES),
+                LengthUnit.FEET
+        ));
+
+        System.out.println(add(
+                new QuantityLength(12.0, LengthUnit.INCHES),
+                new QuantityLength(1.0, LengthUnit.FEET),
+                LengthUnit.INCHES
+        ));
+
+        System.out.println(add(
+                new QuantityLength(1.0, LengthUnit.YARDS),
+                new QuantityLength(3.0, LengthUnit.FEET),
+                LengthUnit.YARDS
+        ));
+    }
+}

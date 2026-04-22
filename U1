@@ -1,0 +1,43 @@
+public class QuantityMeasurementApp {
+
+    static class Feet {
+        private final double value;
+
+        // Constructor
+        public Feet(double value) {
+            this.value = value;
+        }
+
+        public double getValue() {
+            return value;
+        }
+
+
+        @Override
+        public boolean equals(Object obj) {
+
+            if (this == obj) return true;
+
+            // null check + type check
+            if (obj == null || getClass() != obj.getClass()) return false;
+
+            Feet other = (Feet) obj;
+
+            // safe double comparison
+            return Double.compare(this.value, other.value) == 0;
+        }
+    }
+
+    
+    public static void main(String[] args) {
+
+        Feet feet1 = new Feet(1.0);
+        Feet feet2 = new Feet(1.0);
+        Feet feet3 = new Feet(2.0);
+
+        System.out.println("1.0 ft vs 1.0 ft => " + feet1.equals(feet2)); // true
+        System.out.println("1.0 ft vs 2.0 ft => " + feet1.equals(feet3)); // false
+        System.out.println("Self comparison => " + feet1.equals(feet1));  // true
+        System.out.println("Null comparison => " + feet1.equals(null));   // false
+    }
+}
